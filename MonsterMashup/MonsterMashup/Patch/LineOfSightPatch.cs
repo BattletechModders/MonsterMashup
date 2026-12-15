@@ -94,12 +94,12 @@ namespace MonsterMashup.Patch
     //{
     //    static void Postfix(ref bool __result, Mech __instance)
     //    {
-    //        Mod.Log.Trace?.Write("Mech:IsDead:GET invoked");
+    //        Mod.Log.Trace?.Log("Mech:IsDead:GET invoked");
     //        if (LineOfSight_GetLineOfFireUncached.IgnoredActors != null && LineOfSight_GetLineOfFireUncached.IgnoredActors.Count > 0)
     //        {
     //            if (LineOfSight_GetLineOfFireUncached.IgnoredActors.Contains(__instance.DistinctId()))
     //            {
-    //                Mod.Log.Debug?.Write($"Treating actor: {__instance.DistinctId()} as if it were dead for LoS purposes.");
+    //                Mod.Log.Debug?.Log($"Treating actor: {__instance.DistinctId()} as if it were dead for LoS purposes.");
     //                __result = true;
     //            };
     //        }

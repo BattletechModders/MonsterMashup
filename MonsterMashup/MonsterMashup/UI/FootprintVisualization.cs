@@ -17,24 +17,24 @@ namespace MonsterMashup.UI
         internal GameObject TopLevelGO;
         internal AbstractActor source;
 
-        private List<GameObject> dots = new List<GameObject>();
-        List<Vector3> adjacentHexes = new List<Vector3>();
+        private List<GameObject> dots = [];
+        List<Vector3> adjacentHexes = [];
         private Mesh circleMesh = GenerateCircleMesh(4, 20); // Generate a mesh with a 4 meter radius and 20 verts
         private Vector3 groundOffset = 2 * Vector3.up;
 
         public FootprintVisualization(AbstractActor actor)
         {
-            Mod.Log.Info?.Write($"Creating footprint visualization for actor: {actor.DistinctId()}");
+            Mod.Log.Info?.Log($"Creating footprint visualization for actor: {actor.DistinctId()}");
             this.source = actor;
 
             string goName = ModConsts.Footprint_GO + actor.DistinctId();
-            Mod.Log.Info?.Write($" -- goName: {goName}");
+            Mod.Log.Info?.Log($" -- goName: {goName}");
             TopLevelGO = new GameObject(goName);
             TopLevelGO.SetActive(false);
             TopLevelGO.transform.position = actor.CurrentPosition;
 
             int hexRadius = (int)Math.Ceiling(actor.Radius / ModConsts.MetersPerHex);
-            Mod.Log.Info?.Write($" -- hexRadius: {hexRadius}");
+            Mod.Log.Info?.Log($" -- hexRadius: {hexRadius}");
             adjacentHexes = SharedState.Combat.HexGrid.GetGridPointsAroundPointWithinRadius(actor.CurrentPosition, hexRadius);
         }
 
@@ -53,7 +53,7 @@ namespace MonsterMashup.UI
                 }
                 catch (Exception e)
                 {
-                    Mod.Log.Warn?.Write(e, "Failed to create hex point!");
+                    Mod.Log.Warning?.Log("Failed to create hex point!", e);
                 }
             }
         }

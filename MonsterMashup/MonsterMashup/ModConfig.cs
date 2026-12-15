@@ -3,25 +3,21 @@
 
     public class ModConfig
     {
-        public bool Debug = false;
-        public bool Trace = false;
-
-        public DeveloperOpts DeveloperOptions = new DeveloperOpts();
+        public DeveloperOpts DeveloperOptions = new();
 
         public bool LinkChildInitiative = true;
 
         public void LogConfig()
         {
-            Mod.Log.Info?.Write("=== MOD CONFIG BEGIN ===");
-            Mod.Log.Info?.Write($"  Debug: {this.Debug} Trace: {this.Trace}");
-            Mod.Log.Info?.Write($"  LinkChildInitiative: {LinkChildInitiative}");
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("=== MOD CONFIG BEGIN ===");
+            Mod.Log.Info?.Log($"  LinkChildInitiative: {LinkChildInitiative}");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write(" -- Developer Options --");
-            Mod.Log.Info?.Write($" EnableFootprintVisualization: {this.DeveloperOptions.EnableFootprintVis}");
-            Mod.Log.Info?.Write($" DebugDamageLocationKillsLinkedTurrets: {this.DeveloperOptions.DebugDamageLocationKillsLinkedTurrets}");
+            Mod.Log.Info?.Log(" -- Developer Options --");
+            Mod.Log.Info?.Log($" EnableFootprintVisualization: {this.DeveloperOptions.EnableFootprintVis}");
+            Mod.Log.Info?.Log($" DebugDamageLocationKillsLinkedTurrets: {this.DeveloperOptions.DebugDamageLocationKillsLinkedTurrets}");
 
-            Mod.Log.Info?.Write("=== MOD CONFIG END ===");
+            Mod.Log.Info?.Log("=== MOD CONFIG END ===");
         }
 
         public class DeveloperOpts
@@ -37,6 +33,4 @@
         {
         }
     }
-
-
 }

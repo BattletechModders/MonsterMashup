@@ -13,11 +13,11 @@ namespace MonsterMashup.Helper
     {
         public static void DestroyLinksInLocation(Mech mech, ChassisLocations location)
         {
-            Mod.Log.Info?.Write($"Scanning location: {location} on actor: {mech.DistinctId()} for linked actors.");
+            Mod.Log.Info?.Log($"Scanning location: {location} on actor: {mech.DistinctId()} for linked actors.");
             List<MechComponent> components = mech.GetComponentsForLocation(location, ComponentType.Upgrade);
             foreach (MechComponent comp in components)
             {
-                Mod.Log.Debug?.Write($" -- mechComponent: {comp.UIName}");
+                Mod.Log.Debug?.Log($" -- mechComponent: {comp.UIName}");
                 if (comp.mechComponentRef.Is<LinkedActorComponent>())
                 {
                     KillLinkedTurret(comp);
@@ -34,7 +34,7 @@ namespace MonsterMashup.Helper
 
             try
             {
-                Mod.Log.Debug?.Write($"MechComponent: {component.UIName} has linked turret, looking up actor by uid: {turretUID}");
+                Mod.Log.Debug?.Log($"MechComponent: {component.UIName} has linked turret, looking up actor by uid: {turretUID}");
                 AbstractActor turretActor = SharedState.Combat.FindActorByGUID(turretUID);
 
                 if (turretActor != null)
@@ -42,24 +42,24 @@ namespace MonsterMashup.Helper
 
                     if (turretActor.IsDead || turretActor.IsFlaggedForDeath)
                     {
-                        Mod.Log.Info?.Write($"Turret: {turretActor.DistinctId()} already marked for death, skipping");
+                        Mod.Log.Info?.Log($"Turret: {turretActor.DistinctId()} already marked for death, skipping");
                     }
                     else
                     {
                         turretActor.GetPilot()?.KillPilot(SharedState.Combat.Constants, "", 0, DamageType.ComponentExplosion, null, null);
                         turretActor.FlagForDeath("Linked Component Destroyed", DeathMethod.ComponentExplosion, DamageType.ComponentExplosion, -1, -1, "", isSilent: false);
                         turretActor.HandleDeath("0");
-                        Mod.Log.Info?.Write($"Turret: {turretActor.DistinctId()} successfully destroyed");
+                        Mod.Log.Info?.Log($"Turret: {turretActor.DistinctId()} successfully destroyed");
                     }
                 }
                 else
                 {
-                    Mod.Log.Warn?.Write($"Failed to find linked turret with uid: {turretUID}, cannot kill linked turret!");
+                    Mod.Log.Warning?.Log($"Failed to find linked turret with uid: {turretUID}, cannot kill linked turret!");
                 }
             }
             catch (Exception e)
             {
-                Mod.Log.Warn?.Write(e, "Failed to kill linked turret!");
+                Mod.Log.Warning?.Log("Failed to kill linked turret!", e);
             }
 
         }
@@ -69,7 +69,7 @@ namespace MonsterMashup.Helper
             Dictionary<int, Weapon> weaponsByHardpointId = new Dictionary<int, Weapon>();
             foreach (Weapon weapon in mech.Weapons)
             {
-                Mod.Log.Info?.Write($"  -- weapon: {weapon.UIName} location: {weapon.LocationDef}  hardpointSlot: {weapon.baseComponentRef.HardpointSlot}");
+                Mod.Log.Info?.Log($"  -- weapon: {weapon.UIName} location: {weapon.LocationDef}  hardpointSlot: {weapon.baseComponentRef.HardpointSlot}");
                 if (!weaponsByHardpointId.ContainsKey(weapon.baseComponentRef.HardpointSlot))
                 {
                     weaponsByHardpointId.Add(weapon.baseComponentRef.HardpointSlot, weapon);
@@ -79,17 +79,17 @@ namespace MonsterMashup.Helper
             // if (component.mechComponentRef.Is<LinkedActorComponent>(out LinkedActorComponent linkedTurret))
             if (mech.MechDef.Chassis.Is<WeaponControllerComponent>(out WeaponControllerComponent arcLimiter))
             {
-                Mod.Log.Info?.Write($"  -- actor has firing arc limiters h2t: {arcLimiter?.AttachMappings?.Length}");
+                Mod.Log.Info?.Log($"  -- actor has firing arc limiters h2t: {arcLimiter?.AttachMappings?.Length}");
                 foreach (AttachMapping am in arcLimiter.AttachMappings)
                 {
-                    Mod.Log.Info?.Write($"  ---- transform: {am.Transform}  hardpoints: {String.Join(",", am.HardpointID)}  " +
+                    Mod.Log.Info?.Log($"  ---- transform: {am.Transform}  hardpoints: {String.Join(",", am.HardpointID)}  " +
                         $"RestrictedFiringArc: {am.RestrictedFiringArc}");
                     ProcessAttachMappings(am, mech, weaponsByHardpointId);
                 }
             }
             else
             {
-                Mod.Log.Debug?.Write($"Actor had no firing arc limiter");
+                Mod.Log.Debug?.Log($"Actor had no firing arc limiter");
             }
         }
 
@@ -98,14 +98,14 @@ namespace MonsterMashup.Helper
             if (am == null || am.HardpointID?.Length < 1 || weaponsByHardpoint == null || weaponsByHardpoint?.Count == 0) return; // nothing to do
 
             // Find the transform
-            Mod.Log.Debug?.Write($"Looking for transform: {am.Transform} on parent: {parent.DistinctId()}");
+            Mod.Log.Debug?.Log($"Looking for transform: {am.Transform} on parent: {parent.DistinctId()}");
             var transformGO = parent.GameRep.gameObject.GetComponentsInChildren<Transform>()
                             .FirstOrDefault(c => c.gameObject.name == am.Transform)?.gameObject;
             Transform attachTransform = transformGO.transform;
 
             if (attachTransform == null)
             {
-                Mod.Log.Warn?.Write($"Failed to find transform: {am.Transform} on parent: {parent.DistinctId()}");
+                Mod.Log.Warning?.Log($"Failed to find transform: {am.Transform} on parent: {parent.DistinctId()}");
                 return;
             }
 
@@ -116,10 +116,10 @@ namespace MonsterMashup.Helper
                 {
                     ModState.WeaponAttachTransforms.Add(hardpointWeapon, attachTransform);
 
-                    Mod.Log.Info?.Write($"Processing attach_mapping for weapon: {hardpointWeapon.Description.UIName}_{hardpointWeapon.uid} in hardpoint: {hardpointId}");
+                    Mod.Log.Info?.Log($"Processing attach_mapping for weapon: {hardpointWeapon.Description.UIName}_{hardpointWeapon.uid} in hardpoint: {hardpointId}");
                     if (am.RestrictedFiringArc != 0)
                     {
-                        Mod.Log.Info?.Write($"  - restricting to arc: {am.RestrictedFiringArc}");
+                        Mod.Log.Info?.Log($"  - restricting to arc: {am.RestrictedFiringArc}");
                         hardpointWeapon.StatCollection.AddStatistic<float>(ModStats.Weapon_Restricted_Firing_Arc, 0);
                         hardpointWeapon.StatCollection.Set<float>(ModStats.Weapon_Restricted_Firing_Arc, am.RestrictedFiringArc);
                     }

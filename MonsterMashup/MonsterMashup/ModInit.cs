@@ -1,4 +1,5 @@
-﻿using IRBTModUtils.Logging;
+﻿using HBS.Logging;
+using ModTek.Public;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -12,11 +13,8 @@ namespace MonsterMashup
     {
 
         public const string HarmonyPackage = "us.frostraptor.MonsterMashup";
-        public const string LogName = "monster_mashup";
-        public const string LogLabel = "MMASH";
 
-        internal static DeferringLogger Log;
-
+        public static NullableLogger Log = NullableLogger.GetLogger("MonsterMashup", NullableLogger.TraceLogLevel);
         public static string ModDir;
         internal static ModConfig Config;
         internal static ModText LocalizedText;
@@ -26,52 +24,45 @@ namespace MonsterMashup
         public static void Init(string modDirectory, string settingsJSON)
         {
             ModDir = modDirectory;
+            Log.Debug?.Log($"ModDir is:{modDirectory}");
 
-            // Read the config
-            Exception settingsE = null;
             try
             {
-                Mod.Config = JsonConvert.DeserializeObject<ModConfig>(settingsJSON);
+                string settingsFile = Path.Combine(modDirectory, "settings.json");
+                using StreamReader reader = new(settingsFile);
+                string settingsText = reader.ReadToEnd();
+                Mod.Config = JsonConvert.DeserializeObject<ModConfig>(settingsText);
             }
             catch (Exception e)
             {
-                settingsE = e;
                 Mod.Config = new ModConfig();
+                Log.Warning?.Log($"Failed to read settings file!", e);
             }
             Mod.Config.InitUnsetValues();
-
-            Log = new DeferringLogger(modDirectory, LogName, LogLabel, Config.Debug, Config.Trace);
+            Mod.Config.LogConfig();
 
             // Read localization
-            string localizationPath = Path.Combine(ModDir, "./mod_localized_text.json");
+            string localizationPath = Path.Combine(modDirectory, "./localized_text.json");
             try
             {
                 string jsonS = File.ReadAllText(localizationPath);
                 Mod.LocalizedText = JsonConvert.DeserializeObject<ModText>(jsonS);
+                Mod.Log.Info?.Log("Successfully read mod localization files.");
             }
             catch (Exception e)
             {
                 Mod.LocalizedText = new ModText();
-                Log.Error?.Write(e, $"Failed to read localizations from: {localizationPath} due to error!");
+                Mod.Log.Error?.Log($"Failed to read localizations from: {localizationPath} due to error!", e);
             }
             Mod.LocalizedText.InitUnsetValues();
+            Mod.LocalizedText.LogConfig();
 
             Assembly asm = Assembly.GetExecutingAssembly();
             FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(asm.Location);
-            Log.Info?.Write($"Assembly version: {fvi.FileVersion}");
+            Log.Info?.Log($"Assembly version: {fvi.FileVersion}");
 
-            Log.Debug?.Write($"ModDir is:{modDirectory}");
-            Log.Debug?.Write($"mod.json settings are:({settingsJSON})");
-            Mod.Config.LogConfig();
-
-            if (settingsE != null)
-            {
-                Log.Info?.Write($"ERROR reading settings file! Error was: {settingsE}");
-            }
-            else
-            {
-                Log.Info?.Write($"INFO: No errors reading settings file.");
-            }
+            Log.Debug?.Log($"ModDir is:{modDirectory}");
+            Log.Debug?.Log($"mod.json settings are:({settingsJSON})");
 
             // Initialize custom components
             CustomComponents.Registry.RegisterSimpleCustomComponents(Assembly.GetExecutingAssembly());
@@ -81,14 +72,10 @@ namespace MonsterMashup
 
         public static void FinishedLoading(List<string> loadOrder)
         {
-            Mod.Log.Info?.Write("Invoking FinishedLoading");
+            Mod.Log.Info?.Log("Invoking FinishedLoading");
 
             // Check for RolePlayer and use it's BehaviorVar link instead
             //InitRoleplayerLink();
-
-            foreach (string name in loadOrder)
-            {
-            }
         }
 
     }

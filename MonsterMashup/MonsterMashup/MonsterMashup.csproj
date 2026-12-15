@@ -28,9 +28,9 @@
 		<AssemblyTitle>MonsterMashup</AssemblyTitle>
 		<Product>MonsterMashup</Product>
 		<Copyright>Copyright ©  2023</Copyright>
-		<AssemblyVersion>3.1.1</AssemblyVersion>
-		<FileVersion>3.1.1</FileVersion>
-		<LangVersion>11</LangVersion>
+		<AssemblyVersion>3.2.0</AssemblyVersion>
+		<FileVersion>3.2.0</FileVersion>
+		<LangVersion>12</LangVersion>
 	</PropertyGroup>
 
   <Target Name="AfterBuildMigrated" AfterTargets="CopyFilesToOutputDirectory">
@@ -44,12 +44,12 @@
     <PublicizerRuntimeStrategies>Unsafe</PublicizerRuntimeStrategies>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Krafs.Publicizer" Version="2.2.1" />
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.2" />
     <Publicize Include="Assembly-CSharp;UnityEngine.UI" />
   </ItemGroup>
 	
 	<ItemGroup>
-    <PackageReference Include="HarmonyX" Version="2.10.1">
+    <PackageReference Include="HarmonyX" Version="2.16.1">
       <PrivateAssets>all</PrivateAssets>
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
@@ -69,7 +69,11 @@
 			<HintPath>$(DeployedModPath)\..\IRBTModUtils\IRBTModUtils.dll</HintPath>
 			<Private>False</Private>
 		</Reference>
-		<Reference Include="Newtonsoft.Json">
+    <Reference Include="ModTek">
+      <HintPath>$(DeployedModPath)\..\..\ModTek\lib\ModTek.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
 			<Private>False</Private>
 		</Reference>
 		<Reference Include="System">

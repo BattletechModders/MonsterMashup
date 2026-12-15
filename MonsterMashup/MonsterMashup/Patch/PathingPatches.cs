@@ -14,10 +14,10 @@ namespace MonsterMashup.Patch
         {
             if (target == null) return; // nothing to do
 
-            Mod.Log.Info?.Write($"Checking target: {target.DistinctId()} for no-melee flag");
+            Mod.Log.Info?.Log($"Checking target: {target.DistinctId()} for no-melee flag");
             if (target.StatCollection.ContainsStatistic(ModStats.Prevent_Melee))
             {
-                Mod.Log.Info?.Write($" -- target marked with prevent melee, returning an empty list of pathnodes.");
+                Mod.Log.Info?.Log($" -- target marked with prevent melee, returning an empty list of pathnodes.");
                 __result.Clear();
                 return;
             }
@@ -40,7 +40,7 @@ namespace MonsterMashup.Patch
                 var unitId = ModState.GetActorId(unit);
                 if (unitId == ModState.GetActorId(actor)) continue; // Nothing to do, it's ourselves
 
-                Mod.Log.Trace?.Write($" -- Checking collision for actor: {unit.DistinctId()}, result: {__result}");
+                Mod.Log.Trace?.Log($" -- Checking collision for actor: {unit.DistinctId()}, result: {__result}");
 
                 // Magic number; everything in HBS is set to < 12
                 if (actor.Radius > 12f)
@@ -50,7 +50,7 @@ namespace MonsterMashup.Patch
                     Vector3 posHexGridPoint = SharedState.Combat.HexGrid.GetClosestPointOnGrid(pos);
                     if (centerPoint == posHexGridPoint)
                     {
-                        Mod.Log.Debug?.Write($" -- hexPoint: {centerPoint} conflicts with pos: {pos}, marking actor: {actor.DistinctId()} as colliding.");
+                        Mod.Log.Debug?.Log($" -- hexPoint: {centerPoint} conflicts with pos: {pos}, marking actor: {actor.DistinctId()} as colliding.");
                         occupyingActor = actor;
                         __result = true;
                         return;
@@ -60,7 +60,7 @@ namespace MonsterMashup.Patch
                     bool isFriendly = SharedState.Combat.HostilityMatrix.IsFriendly(unit.team, actor.team);
                     if (isFriendly)
                     {
-                        Mod.Log.Trace?.Write($" -- unit: {unit.DistinctId()} is friendly to actor: {actor.DistinctId()}, marking as no-colliding.");
+                        Mod.Log.Trace?.Log($" -- unit: {unit.DistinctId()} is friendly to actor: {actor.DistinctId()}, marking as no-colliding.");
                         __result = false;
                         return;
                     }
@@ -68,17 +68,17 @@ namespace MonsterMashup.Patch
                     // Neutral or Hostile, check all hexes in our radius
                     int radius = (int)Mathf.Ceil(actor.Radius);
                     List<Vector3> hexGridPoints = SharedState.Combat.HexGrid.GetGridPointsWithinCartesianDistance(actor.CurrentIntendedPosition, radius);
-                    Mod.Log.Trace?.Write($" -- actor: {actor.DistinctId()} occupies: {hexGridPoints.Count} hex points from radius: {radius}");
+                    Mod.Log.Trace?.Log($" -- actor: {actor.DistinctId()} occupies: {hexGridPoints.Count} hex points from radius: {radius}");
                     Vector3 axialCoords = SharedState.Combat.HexGrid.CartesianToHexAxial(pos);
                     Vector2 vector = SharedState.Combat.HexGrid.HexAxialRound(axialCoords);
 
                     foreach (Vector3 hexGridPoint in hexGridPoints)
                     {
-                        Mod.Log.Trace?.Write($" -- checking hexPoint: {hexGridPoint}");
+                        Mod.Log.Trace?.Log($" -- checking hexPoint: {hexGridPoint}");
                         Vector2 axialCoords2 = SharedState.Combat.HexGrid.CartesianToHexAxial(hexGridPoint);
                         if (SharedState.Combat.HexGrid.HexAxialRound(axialCoords2) == vector)
                         {
-                            Mod.Log.Debug?.Write($" -- hexPoint: {hexGridPoint} conflicts with pos: {pos}, actor: {actor.DistinctId()} collides with unit: {unit.DistinctId()}.");
+                            Mod.Log.Debug?.Log($" -- hexPoint: {hexGridPoint} conflicts with pos: {pos}, actor: {actor.DistinctId()} collides with unit: {unit.DistinctId()}.");
                             occupyingActor = actor;
                             __result = true;
                             return;

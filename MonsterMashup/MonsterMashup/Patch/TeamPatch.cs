@@ -10,7 +10,7 @@ namespace MonsterMashup.Patch
         {
             if (!__runOriginal) return;
 
-            Mod.Log.Info?.Write($"Adding unit: {unit.DistinctId()} to team: {__instance.DisplayName}");
+            Mod.Log.Info?.Log($"Adding unit: {unit.DistinctId()} to team: {__instance.DisplayName}");
         }
     }
 }

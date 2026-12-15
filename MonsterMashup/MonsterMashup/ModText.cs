@@ -6,23 +6,18 @@ namespace MonsterMashup
     {
         public class QuipsConfig
         {
-            public List<string> Crush = new();
-            public List<string> SupportSpawn = new();
-            public List<string> RetreatPrep = new();
-            public List<string> Retreat = new();
+            public List<string> Crush = [];
+            public List<string> SupportSpawn = [];
+            public List<string> RetreatPrep = [];
+            public List<string> Retreat = [];
         }
         public QuipsConfig Quips = new();
 
-        public Dictionary<string, string> Labels = new Dictionary<string, string>
-        {
-
-        };
+        public Dictionary<string, string> Labels = [];
 
         public void LogConfig()
         {
-            Mod.Log.Info?.Write("=== MOD TEXT BEGIN ===");
-
-
+            Mod.Log.Info?.Log("=== MOD TEXT BEGIN ===");
         }
 
         // Newtonsoft seems to merge values into existing dictionaries instead of replacing them entirely. So instead
@@ -31,8 +26,8 @@ namespace MonsterMashup
         {
             if (this.Quips.Crush.Count == 0)
             {
-                this.Quips.Crush = new List<string>()
-                {
+                this.Quips.Crush =
+                [
                     "Feel the weight of your failure",
                     "Dreams - crushed",
                     "Bigger is better",
@@ -42,35 +37,35 @@ namespace MonsterMashup
                     "Not very nimble, are you?",
                     "Try dodging next time",
                     "You'll need a scraper for that salvage"
-                };
+                ];
             }
 
             if (this.Quips.SupportSpawn.Count == 0)
             {
-                this.Quips.SupportSpawn = new List<string>()
-                {
+                this.Quips.SupportSpawn =
+                [
                     "Get out there and defend me!",
                     "Scrambling support units!",
                     "Launch support units!",
                     "Need coverage on the flank!",
                     "Deploy when ready!"
-                };
+                ];
             }
 
             if (this.Quips.RetreatPrep.Count == 0)
             {
-                this.Quips.RetreatPrep = new List<string>()
-                {
+                this.Quips.RetreatPrep =
+                [
                     "Prep engines for takeoff"
-                };
+                ];
             }
 
             if (this.Quips.Retreat.Count == 0)
             {
-                this.Quips.Retreat = new List<string>()
-                {
+                this.Quips.Retreat =
+                [
                     "Go for launch. Get us out of here!"
-                };
+                ];
             }
 
         }

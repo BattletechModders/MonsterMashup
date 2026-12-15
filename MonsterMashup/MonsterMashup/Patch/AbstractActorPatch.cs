@@ -14,7 +14,7 @@ namespace MonsterMashup.Patch
 
         static void Postfix(AbstractActor __instance, ref int __result)
         {
-            Mod.Log.Debug?.Write($"AA:BaseInitiative:Getter - entered for actor: {__instance.DistinctId()}");
+            Mod.Log.Debug?.Log($"AA:BaseInitiative:Getter - entered for actor: {__instance.DistinctId()}");
 
             if (__instance == null) return; // nothing to do
 
@@ -29,12 +29,12 @@ namespace MonsterMashup.Patch
             if (parent != null)
             {
                 int parentInit = parent.Initiative;
-                Mod.Log.Info?.Write($"Parent actor: {parent.DistinctId()} has initiative: {parentInit} vs. our result: {__result}");
+                Mod.Log.Info?.Log($"Parent actor: {parent.DistinctId()} has initiative: {parentInit} vs. our result: {__result}");
                 __result = parentInit;
             }
             else
             {
-                Mod.Log.Warn?.Write($"Failed to find parent via ID: {parentID}, cannot link initiative!");
+                Mod.Log.Warning?.Log($"Failed to find parent via ID: {parentID}, cannot link initiative!");
             }
         }
     }
@@ -56,16 +56,16 @@ namespace MonsterMashup.Patch
                 if (parent != null && parent.GameRep != null)
                 {
                     VisibilityLevel parentVisibility = SharedState.Combat.LocalPlayerTeam.VisibilityToTarget(parent);
-                    Mod.Log.Info?.Write($"Target: {__instance.DistinctId()} has linked parent: {parentUID} with visibility: {parentVisibility}");
+                    Mod.Log.Info?.Log($"Target: {__instance.DistinctId()} has linked parent: {parentUID} with visibility: {parentVisibility}");
                     if (parentVisibility < VisibilityLevel.LOSFull)
                     {
-                        Mod.Log.Info?.Write($"  --parent is not visible, hiding.");
+                        Mod.Log.Info?.Log($"  --parent is not visible, hiding.");
                         newLevel = VisibilityLevel.None;
                         return;
                     }
                     else if (parentVisibility == VisibilityLevel.LOSFull)
                     {
-                        Mod.Log.Info?.Write($"  --parent is visible, force showing.");
+                        Mod.Log.Info?.Log($"  --parent is visible, force showing.");
                         newLevel = VisibilityLevel.LOSFull;
                         return;
                     }
@@ -76,13 +76,13 @@ namespace MonsterMashup.Patch
         static void Postfix(AbstractActor __instance, VisibilityLevel newLevel)
         {
             if (__instance == null) return; // nothing to do
-            Mod.Log.Info?.Write($"AA:OnPlayerVisibilityChanged:POST INVOKED for: {__instance.DistinctId()}");
+            Mod.Log.Info?.Log($"AA:OnPlayerVisibilityChanged:POST INVOKED for: {__instance.DistinctId()}");
 
             if (newLevel == VisibilityLevel.LOSFull && Mod.Config.DeveloperOptions.EnableFootprintVis)
             {
                 if (ModState.FootprintVisuals.TryGetValue(__instance.DistinctId(), out FootprintVisualization footprintVis))
                 {
-                    Mod.Log.Info?.Write($"Showing footprint visualization for actor: {__instance.DistinctId()}");
+                    Mod.Log.Info?.Log($"Showing footprint visualization for actor: {__instance.DistinctId()}");
                     footprintVis.Show();
                 }
             }
@@ -92,20 +92,20 @@ namespace MonsterMashup.Patch
             if (hasKey)
             {
                 VisibilityLevel parentVisibility = SharedState.Combat.LocalPlayerTeam.VisibilityToTarget(__instance);
-                Mod.Log.Info?.Write($"Parent: {__instance.DistinctId()} has visibilty: {parentVisibility}");
+                Mod.Log.Info?.Log($"Parent: {__instance.DistinctId()} has visibilty: {parentVisibility}");
                 foreach (AbstractActor child in parentRelationships.LinkedActors)
                 {
                     VisibilityLevel childVisiblity = SharedState.Combat.LocalPlayerTeam.VisibilityToTarget(child);
-                    Mod.Log.Info?.Write($"  --child: {child.DistinctId()} has visibilty: {childVisiblity}");
+                    Mod.Log.Info?.Log($"  --child: {child.DistinctId()} has visibilty: {childVisiblity}");
                     
                     if (parentVisibility < VisibilityLevel.LOSFull)
                     {
-                        Mod.Log.Info?.Write($"Parent: {__instance.DistinctId()} has visibility < LOFFull, hiding child: {child.DistinctId()}.");
+                        Mod.Log.Info?.Log($"Parent: {__instance.DistinctId()} has visibility < LOFFull, hiding child: {child.DistinctId()}.");
                         child.OnPlayerVisibilityChanged(VisibilityLevel.None);
                     }
                     else if (parentVisibility == VisibilityLevel.LOSFull)
                     {
-                        Mod.Log.Info?.Write($"Parent: {__instance.DistinctId()} has visibility == LOFFull, showing child: {child.DistinctId()}.");
+                        Mod.Log.Info?.Log($"Parent: {__instance.DistinctId()} has visibility == LOFFull, showing child: {child.DistinctId()}.");
                         child.OnPlayerVisibilityChanged(VisibilityLevel.LOSFull);
                     }
                 }
@@ -122,7 +122,7 @@ namespace MonsterMashup.Patch
         {
             if (__instance is Mech mech)
             {
-                Mod.Log.Info?.Write("Mech:FlagForDeath INVOKED");
+                Mod.Log.Info?.Log("Mech:FlagForDeath INVOKED");
                 LinkedEntityHelper.DestroyLinksInLocation(mech, ChassisLocations.All);
             }
         }

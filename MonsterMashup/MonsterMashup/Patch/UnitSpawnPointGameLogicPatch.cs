@@ -19,7 +19,7 @@ namespace MonsterMashup.Patch
     {
         static void Postfix(UnitSpawnPointGameLogic __instance, AbstractActor actor, Team team, Lance lance)
         {
-            Mod.Log.Info?.Write($"UnitSpawnPointGameLogic::initializeActor for actor: {actor.DistinctId()}");
+            Mod.Log.Info?.Log($"UnitSpawnPointGameLogic::initializeActor for actor: {actor.DistinctId()}");
 
             if (actor is Mech mech)
             {
@@ -30,25 +30,25 @@ namespace MonsterMashup.Patch
 
         private static void ProcessComponents(Mech mech)
         {
-            Mod.Log.Info?.Write($"Checking for MM components on unit: {mech.DistinctId()}");
+            Mod.Log.Info?.Log($"Checking for MM components on unit: {mech.DistinctId()}");
 
             // Crush components
             if (mech.MechDef.Chassis.Is(out CrushOnCollisionComponent crushComponent))
             {
-                Mod.Log.Debug?.Write($"  - actor has CrushOnCollisionComponent");
+                Mod.Log.Debug?.Log($"  - actor has CrushOnCollisionComponent");
                 mech.StatCollection.AddStatistic<bool>(ModStats.Crush_On_Move, true);
 
                 if (!string.IsNullOrEmpty(crushComponent.RadiusTransform))
                 {
-                    Mod.Log.Debug?.Write($"Trying to find crush radius transform: {crushComponent.RadiusTransform}");
+                    Mod.Log.Debug?.Log($"Trying to find crush radius transform: {crushComponent.RadiusTransform}");
                     Transform[] childTransforms = mech.GameRep.GetComponentsInChildren<Transform>(true);
                     foreach (Transform childTF in childTransforms)
                     {
-                        Mod.Log.Trace?.Write($"  -- Found transform: {childTF.name}");
+                        Mod.Log.Trace?.Log($"  -- Found transform: {childTF.name}");
                         if (childTF.name.Equals(crushComponent.RadiusTransform, StringComparison.InvariantCultureIgnoreCase))
                         {
                             float newScale = crushComponent.Radius * 2.0f + 20f; // The asset needs 20 added to it to match the radius, not sure why.
-                            Mod.Log.Debug?.Write($" -- Setting crush radius transform: {childTF.name} to scale: {newScale}");
+                            Mod.Log.Debug?.Log($" -- Setting crush radius transform: {childTF.name} to scale: {newScale}");
                             childTF.localScale = new Vector3(newScale, newScale, newScale);
 
                             childTF.gameObject.SetActive(crushComponent.ShowRadius);
@@ -58,32 +58,32 @@ namespace MonsterMashup.Patch
             }
             else
             {
-                Mod.Log.Debug?.Write($"  - actor had no CrushOnCollisionComponent");
+                Mod.Log.Debug?.Log($"  - actor had no CrushOnCollisionComponent");
             }
 
             // Prevent melee
             if (mech.MechDef.Chassis.Is(out PreventMeleeComponent preventMeleeComponent))
             {
-                Mod.Log.Debug?.Write($"  - actor has PreventMeleeComponent, marking it as invalid melee target");
+                Mod.Log.Debug?.Log($"  - actor has PreventMeleeComponent, marking it as invalid melee target");
                 mech.StatCollection.AddStatistic<bool>(ModStats.Prevent_Melee, true);
             }
             else
             {
-                Mod.Log.Debug?.Write($"  - actor had no PreventMeleeComponent");
+                Mod.Log.Debug?.Log($"  - actor had no PreventMeleeComponent");
             }
 
             // Timed Spawn components
             if (mech.MechDef.Chassis.Is<CombatSpawnComponent>(out CombatSpawnComponent timedSpawnComponent))
             {
-                Mod.Log.Debug?.Write($"Actor: {mech.DistinctId()} has spawn configs, creating new spawnstates");
+                Mod.Log.Debug?.Log($"Actor: {mech.DistinctId()} has spawn configs, creating new spawnstates");
                 foreach (SpawnConfig spawnConfig in timedSpawnComponent.Spawns)
                 {
-                    Mod.Log.Debug?.Write($"Spawn state initialized for: {spawnConfig.CUVehicleDefId}_{spawnConfig.PilotDefId}");
+                    Mod.Log.Debug?.Log($"Spawn state initialized for: {spawnConfig.CUVehicleDefId}_{spawnConfig.PilotDefId}");
 
                     bool hasKey = ModState.ParentState.TryGetValue(mech, out ParentRelationships parentRelationships);
                     if (!hasKey)
                     {
-                        Mod.Log.Info?.Write($"Relationships not initialized for parent: {mech.DistinctId()}, initing");
+                        Mod.Log.Info?.Log($"Relationships not initialized for parent: {mech.DistinctId()}, initing");
                         parentRelationships = new ParentRelationships(mech);
                         ModState.ParentState.Add(mech, parentRelationships);
                     }
@@ -95,7 +95,7 @@ namespace MonsterMashup.Patch
             }
             else
             {
-                Mod.Log.Debug?.Write($"  - actor had no TimedSpawnComponent");
+                Mod.Log.Debug?.Log($"  - actor had no TimedSpawnComponent");
             }
         }
     }
@@ -108,16 +108,16 @@ namespace MonsterMashup.Patch
         static void Postfix(UnitSpawnPointGameLogic __instance, Mech __result,
             MechDef mDef, PilotDef pilot, Team team, Lance lance, HeraldryDef customHeraldryDef)
         {
-            Mod.Log.Info?.Write($"USPGL:SpawnMech INVOKED");
+            Mod.Log.Info?.Log($"USPGL:SpawnMech INVOKED");
             if (__result != null)
             {
-                Mod.Log.Info?.Write($"USPGL:SpawnMech for actor: {__result.DistinctId()} ");
+                Mod.Log.Info?.Log($"USPGL:SpawnMech for actor: {__result.DistinctId()} ");
 
                 TagSet staticTags = __result.GetStaticUnitTags();
                 if (staticTags != null && staticTags.Contains(ModTags.NoGroundAlign))
                 {
                     // Reset alignment for the unit
-                    Mod.Log.Info?.Write($"actor: {__result.DistinctId()} has no align tag, resetting alignment");
+                    Mod.Log.Info?.Log($"actor: {__result.DistinctId()} has no align tag, resetting alignment");
                     __result.GameRep.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
 
                     Quaternion zeroRot = Quaternion.Euler(0f, 0f, 0f);

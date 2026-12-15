@@ -12,7 +12,7 @@ namespace MonsterMashup.Patch
         {
             if (__instance == null || target == null) return;
 
-            Mod.Log.Trace?.Write($"WillFireAtTargetFromPosition for weapon: {__instance.UIName}_{__instance.uid} has raw result: {__result}");
+            Mod.Log.Trace?.Log($"WillFireAtTargetFromPosition for weapon: {__instance.UIName}_{__instance.uid} has raw result: {__result}");
 
             if (__result == false) return; // Out ammo or has no ammo
 
@@ -22,21 +22,21 @@ namespace MonsterMashup.Patch
                 bool hasAttach = ModState.WeaponAttachTransforms.TryGetValue(__instance, out Transform weaponAttachTransform);
                 if (!hasAttach)
                 {
-                    Mod.Log.Warn?.Write($"Attach for weapon: {__instance.UIName}_{__instance.uid} could not be found!");
+                    Mod.Log.Warning?.Log($"Attach for weapon: {__instance.UIName}_{__instance.uid} could not be found!");
                     return;
                 }
 
-                Mod.Log.Debug?.Write($"Weapon: {__instance.UIName}_{__instance.uid} has restrictedFiringArc: {restrictedFiringArc} with transform: {weaponAttachTransform.name}");
+                Mod.Log.Debug?.Log($"Weapon: {__instance.UIName}_{__instance.uid} has restrictedFiringArc: {restrictedFiringArc} with transform: {weaponAttachTransform.name}");
                 Vector3 targetToAttach = target.TargetPosition - weaponAttachTransform.position;
                 float firingAngle = Vector3.Angle(weaponAttachTransform.forward, targetToAttach);
                 __result = firingAngle < restrictedFiringArc;
-                Mod.Log.Debug?.Write($"  firingAngle: {firingAngle} = " +
+                Mod.Log.Debug?.Log($"  firingAngle: {firingAngle} = " +
                     $"attachTransform.forward: {weaponAttachTransform.forward} attachTransform.rotation: {weaponAttachTransform.rotation} " +
                     $"target.currentPosition: {target.CurrentRotation} - " +
                     $"weaponAttachTransform.position {weaponAttachTransform.position} => targetToAttach: {targetToAttach}"
                     );
 
-                Mod.Log.Debug?.Write($"  result: {__result} from firingAngle: {firingAngle} < {restrictedFiringArc}");
+                Mod.Log.Debug?.Log($"  result: {__result} from firingAngle: {firingAngle} < {restrictedFiringArc}");
             }
         }
     }

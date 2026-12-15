@@ -13,11 +13,11 @@ namespace MonsterMashup.Helper
         public static void LoadLinkedResources(CombatGameState combat)
         {
             // Load the necessary turret defs
-            Mod.Log.Info?.Write($"== BEGIN load request for all possible ambush spawns");
+            Mod.Log.Info?.Log($"== BEGIN load request for all possible ambush spawns");
             LoadRequest asyncSpawnReq = combat.DataManager.CreateLoadRequest(
                 delegate (LoadRequest loadRequest) { OnLoadComplete(combat); }, false
                 );
-            Mod.Log.Info?.Write($" -- Pre-load counts => " +
+            Mod.Log.Info?.Log($" -- Pre-load counts => " +
                 $"weaponDefs: {combat.DataManager.WeaponDefs.Count}  " +
                 $"pilotDefs: {combat.DataManager.PilotDefs.Count}  mechDefs: {combat.DataManager.MechDefs.Count}  " +
                 $"turretDefs: {combat.DataManager.TurretDefs.Count}  vehicleDefs: {combat.DataManager.VehicleDefs.Count}");
@@ -25,16 +25,16 @@ namespace MonsterMashup.Helper
             // Filter requests so we don't load multiple times
             HashSet<string> vehiclesToLoad = new HashSet<string>();
             HashSet<string> pilotsToLoad = new HashSet<string>();
-            Mod.Log.Info?.Write($"== Checking all actors for linked turrets");
+            Mod.Log.Info?.Log($"== Checking all actors for linked turrets");
             foreach (AbstractActor actor in combat.AllActors)
             {
-                Mod.Log.Info?.Write($" -- Found actor: {actor.DistinctId()}");
+                Mod.Log.Info?.Log($" -- Found actor: {actor.DistinctId()}");
                 foreach (MechComponent component in actor.allComponents)
                 {
-                    Mod.Log.Debug?.Write($" --- Component: {component.UIName}");
+                    Mod.Log.Debug?.Log($" --- Component: {component.UIName}");
                     if (component.mechComponentRef.Is<LinkedActorComponent>(out LinkedActorComponent linkedTurret))
                     {
-                        Mod.Log.Info?.Write($" ---- linked actor at location: {component.mechComponentRef.MountedLocation}  " +
+                        Mod.Log.Info?.Log($" ---- linked actor at location: {component.mechComponentRef.MountedLocation}  " +
                             $"attachPoint: {linkedTurret.AttachPoint}  CU vehicle: {linkedTurret.CUVehicleDefId}  pilotDefId: {linkedTurret.PilotDefId}");
 
                         if (!String.IsNullOrEmpty(linkedTurret.CUVehicleDefId))
@@ -52,7 +52,7 @@ namespace MonsterMashup.Helper
                     {
                         foreach (SpawnConfig spawnConfig in timedSpawnComponent.Spawns)
                         {
-                            Mod.Log.Info?.Write($"  -- TimedSpawnConfig =>  attachPoint: {spawnConfig.AttachPoint}  " +
+                            Mod.Log.Info?.Log($"  -- TimedSpawnConfig =>  attachPoint: {spawnConfig.AttachPoint}  " +
                                 $"CU vehicle: {spawnConfig.CUVehicleDefId}  pilotDefId: {spawnConfig.PilotDefId}");
 
                             if (!String.IsNullOrEmpty(spawnConfig.CUVehicleDefId))
@@ -63,14 +63,14 @@ namespace MonsterMashup.Helper
                     }
                     else
                     {
-                        Mod.Log.Debug?.Write($"  - actor had no TimedSpawnComponent");
+                        Mod.Log.Debug?.Log($"  - actor had no TimedSpawnComponent");
                     }
 
 
                 }
 
             }
-            Mod.Log.Info?.Write($"== DONE");
+            Mod.Log.Info?.Log($"== DONE");
 
             if (vehiclesToLoad.Count == 0 || pilotsToLoad.Count == 0)
                 return; // Nothing to do
@@ -78,12 +78,12 @@ namespace MonsterMashup.Helper
             // Add the filtered requests to the async load
             foreach (string defId in vehiclesToLoad)
             {
-                Mod.Log.Info?.Write($"  - CU VehicleDefId: {defId}");
+                Mod.Log.Info?.Log($"  - CU VehicleDefId: {defId}");
                 asyncSpawnReq.AddBlindLoadRequest(BattleTechResourceType.VehicleDef, defId, new bool?(false));
             }
             foreach (string defId in pilotsToLoad)
             {
-                Mod.Log.Info?.Write($"  - PilotDefId: {defId}");
+                Mod.Log.Info?.Log($"  - PilotDefId: {defId}");
                 asyncSpawnReq.AddBlindLoadRequest(BattleTechResourceType.PilotDef, defId, new bool?(false));
             }
 
@@ -93,8 +93,8 @@ namespace MonsterMashup.Helper
 
         private static void OnLoadComplete(CombatGameState combat)
         {
-            Mod.Log.Info?.Write($"== END load request for linked components");
-            Mod.Log.Info?.Write($" -- Post-load counts => " +
+            Mod.Log.Info?.Log($"== END load request for linked components");
+            Mod.Log.Info?.Log($" -- Post-load counts => " +
                 $"weaponDefs: {combat.DataManager.WeaponDefs.Count}  " +
                 $"pilotDefs: {combat.DataManager.PilotDefs.Count}  mechDefs: {combat.DataManager.MechDefs.Count}  " +
                 $"CU vehicleDefs: {combat.DataManager.VehicleDefs.Count}");

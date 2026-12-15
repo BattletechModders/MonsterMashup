@@ -44,7 +44,7 @@ namespace MonsterMashup.Helper
             Guid g = Guid.NewGuid();
             string lanceGuid = LanceSpawnerGameLogic.GetLanceGuid(g.ToString());
             lance.lanceGuid = lanceGuid;
-            Mod.Log.Info?.Write($"Created new linked Lance: {lance.lanceGuid} for team: {parentTeam.DisplayName}");
+            Mod.Log.Info?.Log($"Created new linked Lance: {lance.lanceGuid} for team: {parentTeam.DisplayName}");
             SharedState.Combat.ItemRegistry.AddItem(lance);
             parentTeam.lances.Add(lance);
 
@@ -63,46 +63,46 @@ namespace MonsterMashup.Helper
         {
             try
             {
-                Mod.Log.Info?.Write($"Iterating {ModState.ComponentsToLink.Count} components to link actors");
+                Mod.Log.Info?.Log($"Iterating {ModState.ComponentsToLink.Count} components to link actors");
                 foreach ((MechComponent sourceComponent, LinkedActorComponent linkedTurret) in ModState.ComponentsToLink)
                 {
                     AbstractActor parent = sourceComponent.parent;
-                    Mod.Log.Info?.Write($" -- Spawning linkedActors for component: {sourceComponent.Description.UIName} on actor: {parent.DistinctId()}");
+                    Mod.Log.Info?.Log($" -- Spawning linkedActors for component: {sourceComponent.Description.UIName} on actor: {parent.DistinctId()}");
 
-                    Mod.Log.Debug?.Write($" -- Looking for attach: '{linkedTurret.AttachPoint}'");
+                    Mod.Log.Debug?.Log($" -- Looking for attach: '{linkedTurret.AttachPoint}'");
                     if (parent == null || parent.GameRep == null || parent.GameRep.transform == null)
                     {
-                        Mod.Log.Warn?.Write("Failed to find parent's transform!");
+                        Mod.Log.Warning?.Log("Failed to find parent's transform!");
                         continue;
                     }
 
                     Transform[] childTransforms = parent.GameRep.GetComponentsInChildren<Transform>();
                     Transform attachTransform = null;
-                    Mod.Log.Trace?.Write($" == Iterating transforms");
+                    Mod.Log.Trace?.Log($" == Iterating transforms");
                     foreach (Transform childTF in childTransforms)
                     {
-                        Mod.Log.Trace?.Write($" ==== Found transform: {childTF.name}");
+                        Mod.Log.Trace?.Log($" ==== Found transform: {childTF.name}");
                         if (childTF.name.Equals(linkedTurret.AttachPoint, StringComparison.InvariantCultureIgnoreCase))
                         {
-                            Mod.Log.Trace?.Write($" ==== Found target transform: {childTF.name}");
+                            Mod.Log.Trace?.Log($" ==== Found target transform: {childTF.name}");
                             attachTransform = childTF;
                         }
                     }
 
                     if (attachTransform == null)
                     {
-                        Mod.Log.Warn?.Write($"Failed to find attach point, skipping!");
+                        Mod.Log.Warning?.Log($"Failed to find attach point, skipping!");
                         continue;
                     }
 
 
-                    Mod.Log.Info?.Write($" -- Found attach point: {linkedTurret.AttachPoint}");
+                    Mod.Log.Info?.Log($" -- Found attach point: {linkedTurret.AttachPoint}");
 
                     // Spawned turrets get a new LanceId. This should prevent them messing with the parent's objectives.
                     bool parentStateFound = ModState.ParentState.TryGetValue(parent, out ParentRelationships parentRelationships);
                     if (!parentStateFound)
                     {
-                        Mod.Log.Info?.Write($"Relationships not initialized for parent: {parent.DistinctId()}, initing");
+                        Mod.Log.Info?.Log($"Relationships not initialized for parent: {parent.DistinctId()}, initing");
                         parentRelationships = new ParentRelationships(parent);
                         ModState.ParentState.Add(parent, parentRelationships);
                     }
@@ -112,7 +112,7 @@ namespace MonsterMashup.Helper
             }
             catch (Exception e)
             {
-                Mod.Log.Warn?.Write(e, "Error initializing linkedActor.");
+                Mod.Log.Warning?.Log("Error initializing linkedActor.", e);
             }
         }
 
@@ -126,22 +126,22 @@ namespace MonsterMashup.Helper
             {
                 mechDef.Refresh();
 
-                if (mechDef == null || pilotDef == null) Mod.Log.Error?.Write($"Failed to LOAD VehicleDefId: {linkedTurret.CUVehicleDefId} + pilotDefId: {linkedTurret.PilotDefId} !");
+                if (mechDef == null || pilotDef == null) Mod.Log.Error?.Log($"Failed to LOAD VehicleDefId: {linkedTurret.CUVehicleDefId} + pilotDefId: {linkedTurret.PilotDefId} !");
 
                 //Turret turret = ActorFactory.CreateTurret(turretDef, pilotDef, parent.EncounterTags, SharedState.Combat, parent.team.GetNextSupportUnitGuid(), "", null);
                 Mech fakeVehicle = ActorFactory.CreateMech(mechDef, pilotDef, new HBS.Collections.TagSet(), SharedState.Combat, parent.team.GetNextSupportUnitGuid(), "", null);
                 if (fakeVehicle == null)
                 {
-                    Mod.Log.Warn?.Write($"Failed to CREATE vehicleDef: {linkedTurret.CUVehicleDefId} + pilotDefId: {linkedTurret.PilotDefId} !");
+                    Mod.Log.Warning?.Log($"Failed to CREATE vehicleDef: {linkedTurret.CUVehicleDefId} + pilotDefId: {linkedTurret.PilotDefId} !");
                     return;
                 }
 
-                Mod.Log.Info?.Write($" Attach point is: {attachTransform.position}  rotation: {attachTransform.rotation.eulerAngles}");
-                Mod.Log.Info?.Write($" Parent position is: {parent.GameRep.transform.position}  rotation: {parent.GameRep.transform.rotation.eulerAngles}");
+                Mod.Log.Info?.Log($" Attach point is: {attachTransform.position}  rotation: {attachTransform.rotation.eulerAngles}");
+                Mod.Log.Info?.Log($" Parent position is: {parent.GameRep.transform.position}  rotation: {parent.GameRep.transform.rotation.eulerAngles}");
 
                 fakeVehicle.Init(attachTransform.position, attachTransform.rotation.eulerAngles.z, true);
                 fakeVehicle.InitGameRep(null);
-                Mod.Log.Info?.Write($" -- start position: {fakeVehicle.GameRep.transform.position}  rotation: {fakeVehicle.GameRep.transform.rotation.eulerAngles}");
+                Mod.Log.Info?.Log($" -- start position: {fakeVehicle.GameRep.transform.position}  rotation: {fakeVehicle.GameRep.transform.rotation.eulerAngles}");
 
                 // Align the turrets to the orientation of the parent transform. This allows us to customize where the turrets will be.
                 // We need to align both the visuals (gameRep) and object. The former for display, the latter for LoS calculations
@@ -149,9 +149,9 @@ namespace MonsterMashup.Helper
                 Quaternion alignVector = attachTransform.rotation;
                 fakeVehicle.GameRep.transform.rotation = Quaternion.RotateTowards(fakeVehicle.GameRep.transform.rotation, alignVector, 9999f);
                 fakeVehicle.CurrentRotation = fakeVehicle.GameRep.transform.rotation;
-                Mod.Log.Info?.Write($" -- rotated position: {fakeVehicle.GameRep.transform.position}  rotation: {fakeVehicle.GameRep.transform.rotation.eulerAngles}");
+                Mod.Log.Info?.Log($" -- rotated position: {fakeVehicle.GameRep.transform.position}  rotation: {fakeVehicle.GameRep.transform.rotation.eulerAngles}");
 
-                Mod.Log.Info?.Write($" Spawned mech, adding to team: {parent.team} and lance: {parentRelationships.LinkedActorsLance}");
+                Mod.Log.Info?.Log($" Spawned mech, adding to team: {parent.team} and lance: {parentRelationships.LinkedActorsLance}");
                 parent.team.AddUnit(fakeVehicle);
                 fakeVehicle.AddToTeam(parent.team);
                 fakeVehicle.AddToLance(parentRelationships.LinkedActorsLance);
@@ -159,7 +159,7 @@ namespace MonsterMashup.Helper
                 // Mission Control has a patch that expects a team to be present before this call is made. So it must be performed *after* the addTeam/addLance calls
                 fakeVehicle.BehaviorTree = BehaviorTreeFactory.MakeBehaviorTree(SharedState.Combat.BattleTechGame, fakeVehicle, BehaviorTreeIDEnum.CoreAITree);
                 fakeVehicle.BehaviorTree.RootNode = MM_AI_ImmobileTurret.InitRootNode(fakeVehicle.BehaviorTree, fakeVehicle, fakeVehicle.BehaviorTree.battleTechGame);
-                Mod.Log.Debug?.Write("Updated behaviorTree");
+                Mod.Log.Debug?.Log("Updated behaviorTree");
 
                 // Notify everything else that the turret is active
                 UnitSpawnedMessage message = new UnitSpawnedMessage("MONSTER_MASH", fakeVehicle.GUID);
@@ -177,20 +177,20 @@ namespace MonsterMashup.Helper
                 {
                     Vector3 spawnPosition = attachTransform.position;
                     Vector3 relativePosition = attachTransform.position - parent.CurrentPosition;
-                    Mod.Log.Info?.Write($"Parent currPos: {parent.CurrentPosition} attachPos: {attachTransform.position}  delta: {relativePosition}");
+                    Mod.Log.Info?.Log($"Parent currPos: {parent.CurrentPosition} attachPos: {attachTransform.position}  delta: {relativePosition}");
 
-                    Mod.Log.Info?.Write($"CU Linking fakeVehicle: {fakeVehicle.DistinctId()} to parent: {parent.DistinctId()}");
+                    Mod.Log.Info?.Log($"CU Linking fakeVehicle: {fakeVehicle.DistinctId()} to parent: {parent.DistinctId()}");
                     custMech.AddLinkedActor(fakeVehicle, relativePosition, false);
 
                     if (parent.IsTeleportedOffScreen)
                     {
-                        Mod.Log.Info?.Write($" parent is offscreen. Need to spawn offscreen too");
+                        Mod.Log.Info?.Log($" parent is offscreen. Need to spawn offscreen too");
                         spawnPosition = SharedState.Combat.LocalPlayerTeam.OffScreenPosition;
                     }
                 }
 
                 // Write linking stats for component and turret
-                Mod.Log.Info?.Write($" Bi-directionally linking mech: {fakeVehicle.uid} to component: {sourceComponent.parent.uid}:{sourceComponent.uid}");
+                Mod.Log.Info?.Log($" Bi-directionally linking mech: {fakeVehicle.uid} to component: {sourceComponent.parent.uid}:{sourceComponent.uid}");
                 sourceComponent.StatCollection.AddStatistic<string>(ModStats.Linked_Child_UID, fakeVehicle.uid, null);
                 sourceComponent.parent.StatCollection.AddStatistic<string>(ModStats.Linked_Child_UID, fakeVehicle.uid, null);
 
@@ -205,12 +205,12 @@ namespace MonsterMashup.Helper
                 ModState.Parents.Add(parent);
                 SharedState.Combat.ItemRegistry.AddItem(fakeVehicle);
 
-                Mod.Log.Info?.Write($"Spawned vehicleDefId: {linkedTurret.CUVehicleDefId} + pilotDefId: {linkedTurret.PilotDefId} at attach: {attachTransform.position}");
+                Mod.Log.Info?.Log($"Spawned vehicleDefId: {linkedTurret.CUVehicleDefId} + pilotDefId: {linkedTurret.PilotDefId} at attach: {attachTransform.position}");
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e, $"Failed to SPAWN vehicleDefId: {linkedTurret.CUVehicleDefId} + pilotDefId: {linkedTurret.PilotDefId} !");
-                Mod.Log.Error?.Write("InnerEx: " + e.InnerException.StackTrace);
+                Mod.Log.Error?.Log($"Failed to SPAWN vehicleDefId: {linkedTurret.CUVehicleDefId} + pilotDefId: {linkedTurret.PilotDefId} !", e);
+                Mod.Log.Error?.Log("InnerEx: " + e.InnerException.StackTrace);
             }
         }
     }
@@ -233,20 +233,20 @@ namespace MonsterMashup.Helper
 
             // Find the transform in the parent
             Transform[] childTransforms = this.Parent.GameRep.GetComponentsInChildren<Transform>();
-            Mod.Log.Trace?.Write($" == Iterating transforms");
+            Mod.Log.Trace?.Log($" == Iterating transforms");
             foreach (Transform childTF in childTransforms)
             {
-                Mod.Log.Trace?.Write($" ==== Found transform: {childTF.name}");
+                Mod.Log.Trace?.Log($" ==== Found transform: {childTF.name}");
                 if (childTF.name.Equals(this.Config.AttachPoint, StringComparison.InvariantCultureIgnoreCase))
                 {
-                    Mod.Log.Trace?.Write($" ==== Found target transform: {childTF.name}");
+                    Mod.Log.Trace?.Log($" ==== Found target transform: {childTF.name}");
                     this.SpawnTransform = childTF;
                 }
             }
 
             if (this.SpawnTransform == null)
             {
-                Mod.Log.Warn?.Write($"Failed to find attach point: {this.SpawnTransform}, skipping!");
+                Mod.Log.Warning?.Log($"Failed to find attach point: {this.SpawnTransform}, skipping!");
                 return;
             }
 
@@ -257,9 +257,9 @@ namespace MonsterMashup.Helper
 
         public AbstractActor TrySpawn()
         {
-            Mod.Log.Info?.Write($"Trying spawn for parent: {this.Parent.DistinctId()} at point: {this.Config.AttachPoint}");
+            Mod.Log.Info?.Log($"Trying spawn for parent: {this.Parent.DistinctId()} at point: {this.Config.AttachPoint}");
 
-            Mod.Log.Debug?.Write($"isReady: {this.IsReady}" +
+            Mod.Log.Debug?.Log($"isReady: {this.IsReady}" +
                 $"  parent.isDead: {this.Parent.IsDead}  parent.isFlaggedForDeath: {this.Parent.IsFlaggedForDeath}\n" +
                 $"  isInterleaved: {SharedState.Combat.TurnDirector.IsInterleaved}\n" +
                 $"  spawnCount: {this.SpawnCount}  maxSpawns: {this.Config.MaxSpawns}");
@@ -273,10 +273,10 @@ namespace MonsterMashup.Helper
             // Check delay since last spawn turn
             int nextSpawnRound = this.LastSpawnedRound + this.Config.RoundsBetweenSpawns;
 
-            Mod.Log.Debug?.Write($"Current round: {this.Parent.Combat.TurnDirector.CurrentRound}  nextSpawnRound: {nextSpawnRound}");
+            Mod.Log.Debug?.Log($"Current round: {this.Parent.Combat.TurnDirector.CurrentRound}  nextSpawnRound: {nextSpawnRound}");
             if (this.Parent.Combat.TurnDirector.CurrentRound >= nextSpawnRound)
             {
-                Mod.Log.Debug?.Write($"Spawning unit: {this.Config.CUVehicleDefId}_{this.Config.PilotDefId} on round: {this.Parent.Combat.TurnDirector.CurrentRound}");
+                Mod.Log.Debug?.Log($"Spawning unit: {this.Config.CUVehicleDefId}_{this.Config.PilotDefId} on round: {this.Parent.Combat.TurnDirector.CurrentRound}");
                 this.LastSpawnedRound = this.Parent.Combat.TurnDirector.CurrentRound;
                 this.SpawnCount++;
                 return SpawnSupportUnit();
@@ -289,15 +289,15 @@ namespace MonsterMashup.Helper
         {
             AbstractActor spawnedUnit = null;
 
-            Mod.Log.Debug?.Write($"Fetching VehicleDefId: {this.Config.CUVehicleDefId} + pilotDefId: {this.Config.PilotDefId}");
-            Mod.Log.Trace?.Write($"isNull: DataManager: {SharedState.Combat.DataManager == null}  " +
+            Mod.Log.Debug?.Log($"Fetching VehicleDefId: {this.Config.CUVehicleDefId} + pilotDefId: {this.Config.PilotDefId}");
+            Mod.Log.Trace?.Log($"isNull: DataManager: {SharedState.Combat.DataManager == null}  " +
                 $"PilotDefs: {SharedState.Combat.DataManager.PilotDefs}  " +
                 $"MechDefs: {SharedState.Combat.DataManager.MechDefs}");
             PilotDef pilotDef = SharedState.Combat.DataManager.PilotDefs.Get(this.Config.PilotDefId);
             MechDef mechDef = SharedState.Combat.DataManager.MechDefs.GetOrCreate(this.Config.CUVehicleDefId);
             try
             {
-                if (mechDef == null || pilotDef == null) Mod.Log.Error?.Write($"Failed to LOAD VehicleDefId: {this.Config.CUVehicleDefId} + pilotDefId: {this.Config.PilotDefId} !");
+                if (mechDef == null || pilotDef == null) Mod.Log.Error?.Log($"Failed to LOAD VehicleDefId: {this.Config.CUVehicleDefId} + pilotDefId: {this.Config.PilotDefId} !");
 
                 mechDef.Refresh();
 
@@ -306,7 +306,7 @@ namespace MonsterMashup.Helper
                     this.Parent.team.GetNextSupportUnitGuid(), "", null);
                 if (fakeVehicle == null)
                 {
-                    Mod.Log.Warn?.Write($"Failed to CREATE vehicleDef: {this.Config.CUVehicleDefId} + pilotDefId: {this.Config.PilotDefId} !");
+                    Mod.Log.Warning?.Log($"Failed to CREATE vehicleDef: {this.Config.CUVehicleDefId} + pilotDefId: {this.Config.PilotDefId} !");
                     return null;
                 }
 
@@ -314,12 +314,12 @@ namespace MonsterMashup.Helper
                 Vector3 hexPosition = SharedState.Combat.HexGrid.GetClosestPointOnGrid(this.SpawnTransform.position);
                 hexPosition.y = SharedState.Combat.MapMetaData.GetCellAt(hexPosition).cachedHeight;
 
-                Mod.Log.Info?.Write($" Spawn point is: {this.SpawnTransform.position}  rotation: {this.SpawnTransform.rotation.eulerAngles}");
-                Mod.Log.Info?.Write($" hexPosition is: {hexPosition}");
+                Mod.Log.Info?.Log($" Spawn point is: {this.SpawnTransform.position}  rotation: {this.SpawnTransform.rotation.eulerAngles}");
+                Mod.Log.Info?.Log($" hexPosition is: {hexPosition}");
 
                 fakeVehicle.Init(hexPosition, this.SpawnTransform.rotation.eulerAngles.z, true);
                 fakeVehicle.InitGameRep(null);
-                Mod.Log.Info?.Write($" -- start position: {hexPosition}  rotation: {this.SpawnTransform.rotation.eulerAngles.z}");
+                Mod.Log.Info?.Log($" -- start position: {hexPosition}  rotation: {this.SpawnTransform.rotation.eulerAngles.z}");
 
                 // Align the turrets to the orientation of the parent transform. This allows us to customize where the turrets will be.
                 // We need to align both the visuals (gameRep) and object. The former for display, the latter for LoS calculations
@@ -328,9 +328,9 @@ namespace MonsterMashup.Helper
                 UnitHelper.AlignVehicleToGround(fakeVehicle.GameRep.transform, 1);
                 fakeVehicle.CurrentRotation = fakeVehicle.GameRep.transform.rotation;
 
-                Mod.Log.Info?.Write($" -- rotated position: {fakeVehicle.GameRep.transform.position}  rotation: {fakeVehicle.GameRep.transform.rotation.eulerAngles}");
+                Mod.Log.Info?.Log($" -- rotated position: {fakeVehicle.GameRep.transform.position}  rotation: {fakeVehicle.GameRep.transform.rotation.eulerAngles}");
 
-                Mod.Log.Info?.Write($" Spawned mech, adding to team: {this.Parent.team} and lance: {this.Lance}.");
+                Mod.Log.Info?.Log($" Spawned mech, adding to team: {this.Parent.team} and lance: {this.Lance}.");
                 this.Parent.team.AddUnit(fakeVehicle);
                 fakeVehicle.AddToTeam(this.Parent.team);
                 fakeVehicle.AddToLance(this.Lance);
@@ -341,7 +341,7 @@ namespace MonsterMashup.Helper
                 // Mission Control has a patch that expects a team to be present before this call is made. So it must be performed *after* the addTeam/addLance calls
                 fakeVehicle.BehaviorTree = BehaviorTreeFactory.MakeBehaviorTree(SharedState.Combat.BattleTechGame, fakeVehicle, BehaviorTreeIDEnum.CoreAITree);
                 //fakeVehicle.BehaviorTree.RootNode = MM_AI_ImmobileTurret.InitRootNode(fakeVehicle.BehaviorTree, fakeVehicle, fakeVehicle.BehaviorTree.battleTechGame);
-                Mod.Log.Debug?.Write("Updated behaviorTree");
+                Mod.Log.Debug?.Log("Updated behaviorTree");
                 
                 SharedState.Combat.ItemRegistry.AddItem(fakeVehicle);
                 
@@ -361,8 +361,8 @@ namespace MonsterMashup.Helper
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e, $"Failed to SPAWN vehicleDefId: {this.Config.CUVehicleDefId} + pilotDefId: {this.Config.PilotDefId} !");
-                Mod.Log.Error?.Write("InnerEx: " + e.InnerException.StackTrace);
+                Mod.Log.Error?.Log($"Failed to SPAWN vehicleDefId: {this.Config.CUVehicleDefId} + pilotDefId: {this.Config.PilotDefId} !", e);
+                Mod.Log.Error?.Log("InnerEx: " + e.InnerException.StackTrace);
             }
 
             return spawnedUnit;

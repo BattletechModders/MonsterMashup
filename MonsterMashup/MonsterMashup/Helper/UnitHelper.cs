@@ -32,13 +32,13 @@ namespace MonsterMashup.Helper
                 Vector3 normal = raycastHit.Value.normal;
                 Quaternion to = Quaternion.FromToRotation(vehicleTransform.up, normal) * Quaternion.Euler(0f, vehicleTransform.rotation.eulerAngles.y, 0f);
                 vehicleTransform.rotation = Quaternion.RotateTowards(vehicleTransform.rotation, to, 180f * deltaTime);
-                Mod.Log.Debug?.Write($"Vehicle transform rotated to: {to}");
+                Mod.Log.Debug?.Log($"Vehicle transform rotated to: {to}");
             }
         }
 
         public static void CrushTarget(Mech attacker, AbstractActor target, bool quip)
         {
-            Mod.Log.Debug?.Write("Taunting player.");
+            Mod.Log.Debug?.Log("Taunting player.");
             // Create a quip
             Guid g = Guid.NewGuid();
             QuipHelper.PlayQuip(SharedState.Combat, g.ToString(), attacker.team, attacker.DisplayName, Mod.LocalizedText.Quips.Crush, 5f);

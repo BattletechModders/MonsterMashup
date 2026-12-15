@@ -11,7 +11,7 @@ namespace MonsterMashup.Patch
     {
         public static void Postfix(TurnDirector __instance, MessageCenterMessage message)
         {
-            Mod.Log.Trace?.Write("TD:OICC - entered.");
+            Mod.Log.Trace?.Log("TD:OICC - entered.");
 
             foreach (Team team in SharedState.Combat.Teams)
             {
@@ -19,7 +19,7 @@ namespace MonsterMashup.Patch
                 else if (team.GUID == TeamDefinition.TargetsAllyTeamDefinitionGuid) ModState.TargetAllyTeam = team;
                 else if (team.GUID == TeamDefinition.HostileToAllTeamDefinitionGuid) ModState.HostileToAllTeam = team;
             }
-            Mod.Log.Info?.Write($"" +
+            Mod.Log.Info?.Log($"" +
                 $"TargetTeam identified as: {ModState.TargetTeam?.DisplayName}  " +
                 $"TargetAllyTeam identified as: {ModState.TargetAllyTeam?.DisplayName}  " +
                 $"HostileToAllTeam identified as: {ModState.HostileToAllTeam?.DisplayName}.");
@@ -31,7 +31,7 @@ namespace MonsterMashup.Patch
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e, "Failed to load linked resources due to exception!");
+                Mod.Log.Error?.Log("Failed to load linked resources due to exception!", e);
             }
         }
     }
@@ -42,7 +42,7 @@ namespace MonsterMashup.Patch
 
         static void Postfix()
         {
-            Mod.Log.Trace?.Write("TD:StartFirstRound - entered.");
+            Mod.Log.Trace?.Log("TD:StartFirstRound - entered.");
             foreach (FootprintVisualization footprintVis in ModState.FootprintVisuals.Values)
             {
                 footprintVis.Init();
@@ -57,7 +57,7 @@ namespace MonsterMashup.Patch
 
         static void Postfix()
         {
-            Mod.Log.Trace?.Write("TD:OCGD - entered.");
+            Mod.Log.Trace?.Log("TD:OCGD - entered.");
 
             // Reset any combat state
             ModState.Reset();

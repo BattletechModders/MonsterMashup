@@ -18,7 +18,7 @@ namespace MonsterMashup.Patch
     //{
     //    static void Prefix(ref bool __runOriginal, DataManager dataManager, MechDef mechDef, ref Dictionary<MechValidationType, List<Text>> errorMessages)
     //    {
-    //        Mod.Log.Info?.Write($"Validating tonnage for unit: {mechDef?.chassisID}");
+    //        Mod.Log.Info?.Log($"Validating tonnage for unit: {mechDef?.chassisID}");
     //    }
     //}
 
@@ -27,12 +27,12 @@ namespace MonsterMashup.Patch
     {
         static void Postfix(Mech __instance, ArmorLocation aLoc)
         {
-            Mod.Log.Info?.Write("Mech:DEBUG_DamageLocation INVOKED");
+            Mod.Log.Info?.Log("Mech:DEBUG_DamageLocation INVOKED");
 
             if (Mod.Config.DeveloperOptions.DebugDamageLocationKillsLinkedTurrets)
             {
                 ChassisLocations chassisLocationFromArmorLocation = MechStructureRules.GetChassisLocationFromArmorLocation(aLoc);
-                Mod.Log.Info?.Write($" Developer option to kill linked turrets invoked on actor: {__instance.DistinctId()} at location: {aLoc}");
+                Mod.Log.Info?.Log($" Developer option to kill linked turrets invoked on actor: {__instance.DistinctId()} at location: {aLoc}");
                 LinkedEntityHelper.DestroyLinksInLocation(__instance, chassisLocationFromArmorLocation);
             }
         }
@@ -52,10 +52,10 @@ namespace MonsterMashup.Patch
             bool didSpawn = false;
             if (hasParentState && parentRelationships.SupportSpawnConfigs != null && parentRelationships.SupportSpawnConfigs.Count > 0)
             {
-                Mod.Log.Debug?.Write($"Actor: {__instance.DistinctId()} has spawns, iterating configs.");
+                Mod.Log.Debug?.Log($"Actor: {__instance.DistinctId()} has spawns, iterating configs.");
                 foreach (SupportSpawnConfig state in parentRelationships.SupportSpawnConfigs)
                 {
-                    Mod.Log.Debug?.Write($"Actor: {__instance.DistinctId()} has spawns, iterating configs.");
+                    Mod.Log.Debug?.Log($"Actor: {__instance.DistinctId()} has spawns, iterating configs.");
                     AbstractActor spawnedUnit = state.TrySpawn();
                     if (spawnedUnit != null)
                     {
@@ -68,7 +68,7 @@ namespace MonsterMashup.Patch
 
             if (didSpawn)
             {
-                Mod.Log.Debug?.Write("Taunting player.");
+                Mod.Log.Debug?.Log("Taunting player.");
                 // Create a quip
                 Guid g = Guid.NewGuid();
                 QuipHelper.PlayQuip(SharedState.Combat, g.ToString(), __instance.team, __instance.DisplayName, Mod.LocalizedText.Quips.SupportSpawn, 5f);
@@ -79,10 +79,10 @@ namespace MonsterMashup.Patch
             {
                 if (SharedState.Combat.TurnDirector.CurrentRound >= __instance.StatCollection.GetValue<int>(ModStats.Flee_On_Round))
                 {
-                    Mod.Log.Info?.Write($"Forcing mission end due to unit: {__instance.DistinctId()} fleeing on round: {SharedState.Combat.TurnDirector.CurrentRound}!");
+                    Mod.Log.Info?.Log($"Forcing mission end due to unit: {__instance.DistinctId()} fleeing on round: {SharedState.Combat.TurnDirector.CurrentRound}!");
 
                     // Quip and force-end the mission
-                    Mod.Log.Debug?.Write("Taunting player.");
+                    Mod.Log.Debug?.Log("Taunting player.");
                     Guid g = Guid.NewGuid();
                     QuipHelper.PlayQuip(SharedState.Combat, g.ToString(), __instance.team, __instance.DisplayName, Mod.LocalizedText.Quips.Retreat, 5f);
 
@@ -91,7 +91,7 @@ namespace MonsterMashup.Patch
                 }
                 else
                 {
-                    Mod.Log.Info?.Write($"Unit: {__instance.DistinctId()} will flee on round: {__instance.StatCollection.GetValue<int>(ModStats.Flee_On_Round)} currentRound: {SharedState.Combat.TurnDirector.CurrentRound}");
+                    Mod.Log.Info?.Log($"Unit: {__instance.DistinctId()} will flee on round: {__instance.StatCollection.GetValue<int>(ModStats.Flee_On_Round)} currentRound: {SharedState.Combat.TurnDirector.CurrentRound}");
                 }
             }
             else if (__instance.MechDef.Chassis.Is<FleeComponent>(out FleeComponent fleeComponent))
@@ -110,17 +110,17 @@ namespace MonsterMashup.Patch
                     {
                         // record the state
                         int roundToFlee = SharedState.Combat.TurnDirector.CurrentRound + fleeComponent.RoundsToDelay;
-                        Mod.Log.Info?.Write($"Marking unit: {__instance.DistinctId()} as fleeing on round: {roundToFlee} due to delay: {fleeComponent.RoundsToDelay}");
+                        Mod.Log.Info?.Log($"Marking unit: {__instance.DistinctId()} as fleeing on round: {roundToFlee} due to delay: {fleeComponent.RoundsToDelay}");
                         __instance.StatCollection.AddStatistic<int>(ModStats.Flee_On_Round, roundToFlee);
 
                         // Find the particle systems transform
                         Transform[] childTransforms = __instance.GameRep.GetComponentsInChildren<Transform>(true);
                         foreach (Transform childTF in childTransforms)
                         {
-                            Mod.Log.Trace?.Write($"  -- Found transform: {childTF.name}");
+                            Mod.Log.Trace?.Log($"  -- Found transform: {childTF.name}");
                             if (childTF.name.Equals(fleeComponent.ParticleParentGO, StringComparison.InvariantCultureIgnoreCase))
                             {                             
-                                Mod.Log.Debug?.Write($" --Enabling particle systems under: {childTF.name}");
+                                Mod.Log.Debug?.Log($" --Enabling particle systems under: {childTF.name}");
 
                                 ParticleSystem[] particleSystems = childTF.GetComponentsInChildren<ParticleSystem>(true);
                                 foreach (ParticleSystem ps in particleSystems)
@@ -135,7 +135,7 @@ namespace MonsterMashup.Patch
                         }
 
                         // Quip about takeoff
-                        Mod.Log.Debug?.Write("Taunting player.");
+                        Mod.Log.Debug?.Log("Taunting player.");
                         Guid g = Guid.NewGuid();
                         QuipHelper.PlayQuip(SharedState.Combat, g.ToString(), __instance.team, __instance.DisplayName, Mod.LocalizedText.Quips.RetreatPrep, 5f);
                     }
@@ -154,7 +154,7 @@ namespace MonsterMashup.Patch
             if (__instance == null) return; // nothing to do
             if (!__runOriginal) return; // nothing to do
 
-            Mod.Log.Trace?.Write($"OnPositionUpdate for actor: {__instance.DistinctId()} => newPos: {position}  heading: {heading}");
+            Mod.Log.Trace?.Log($"OnPositionUpdate for actor: {__instance.DistinctId()} => newPos: {position}  heading: {heading}");
 
             // If we're an attached child, make sure we re-align to the parent's target transform and heading when we move.
             //   If we don't, the model will get it's new position from the actual move sequence and get out of alignment with the parent
@@ -168,7 +168,7 @@ namespace MonsterMashup.Patch
                     Transform attachTransform = parentRelationships.LinkedActorTransforms[__instance];
                     __instance.GameRep.transform.position = attachTransform.position;
 
-                    Mod.Log.Trace?.Write($"  aligning actor: {__instance.DistinctId()}");
+                    Mod.Log.Trace?.Log($"  aligning actor: {__instance.DistinctId()}");
                     // IF this rotation isn't in place, the units all rotate 90' during the move. Why? No fucking clue.
                     //Quaternion alignVector = attachTransform.rotation * Quaternion.Euler(90f, 0f, 0f);
                     Quaternion alignVector = attachTransform.rotation * Quaternion.Euler(0f, 0f, 0f);
@@ -186,21 +186,21 @@ namespace MonsterMashup.Patch
         // Check to see if the unit has 'crush on collision' enabled. If so, destroy any enemy units within range of us
         static void Postfix(Mech __instance, ref Vector3 position, ref Quaternion heading)
         {
-            Mod.Log.Trace?.Write($"OnPositionUpdate for actor: {__instance.DistinctId()} => newPos: {position}  heading: {heading}");
+            Mod.Log.Trace?.Log($"OnPositionUpdate for actor: {__instance.DistinctId()} => newPos: {position}  heading: {heading}");
             if (__instance.StatCollection.ContainsStatistic(ModStats.Crush_On_Move))
             {
                 __instance.MechDef.Chassis.Is(out CrushOnCollisionComponent crushComponent);
-                Mod.Log.Info?.Write($"Actor: {__instance.DistinctId()} marked with crush on move, checking for nearby hostiles");
+                Mod.Log.Info?.Log($"Actor: {__instance.DistinctId()} marked with crush on move, checking for nearby hostiles");
                 foreach (AbstractActor target in SharedState.Combat.AllActors)
                 {
                     if (target.IsFlaggedForDeath || target.IsDead) continue; // nothing to do
 
                     float distToTarget = Vector3.Distance(target.CurrentIntendedPosition, position);
                     bool isHostile = SharedState.Combat.HostilityMatrix.IsEnemy(target.team.GUID, __instance.team.GUID);
-                    Mod.Log.Debug?.Write($"  -- checking target: {target.DistinctId()} distance of: {distToTarget} vs. radius: {crushComponent.Radius}  isHostile: {isHostile}");
+                    Mod.Log.Debug?.Log($"  -- checking target: {target.DistinctId()} distance of: {distToTarget} vs. radius: {crushComponent.Radius}  isHostile: {isHostile}");
                     if (distToTarget < crushComponent.Radius && isHostile)
                     {
-                        Mod.Log.Info?.Write($"  target: {target.DistinctId()} within crush radius {crushComponent.Radius}, destroying.");
+                        Mod.Log.Info?.Log($"  target: {target.DistinctId()} within crush radius {crushComponent.Radius}, destroying.");
                         UnitHelper.CrushTarget(__instance, target, crushComponent.PlayTaunt);
                     }
                 }
